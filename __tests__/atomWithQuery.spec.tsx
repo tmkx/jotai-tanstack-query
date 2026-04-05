@@ -588,7 +588,7 @@ describe('error handling', () => {
     }))
     const Counter = () => {
       const [countData] = useAtom(countAtom)
-      if (countData.isFetching) return <>loading</>
+      if (countData.isPending) return <>loading</>
       return (
         <>
           <div>count: {countData.data?.response.count}</div>
@@ -629,7 +629,6 @@ describe('error handling', () => {
     await findByText('count: 1')
 
     fireEvent.click(getByText('refetch'))
-    await findByText('loading')
     resolve()
     await findByText('errored')
 

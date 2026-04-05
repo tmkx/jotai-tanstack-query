@@ -3,7 +3,6 @@ import {
   type QueryKey,
   QueryObserver,
   type QueryObserverResult,
-  notifyManager,
 } from '@tanstack/query-core'
 import { Getter, WritableAtom, atom } from 'jotai'
 import { queryClientAtom } from './_queryClientAtom'
@@ -62,7 +61,12 @@ export function baseAtomWithQuery<
     defaultedOptions._optimisticResults = 'optimistic'
 
     if (cachedObserver) {
-      cachedObserver.setOptions(defaultedOptions)
+      if (cachedObserver.options.queryHash === defaultedOptions.queryHash) {
+        cachedObserver.setOptions(defaultedOptions)
+      } else {
+        cachedObserver.destroy()
+        cache.delete(client)
+      }
     }
 
     return ensureStaleTime(defaultedOptions)
@@ -101,7 +105,7 @@ export function baseAtomWithQuery<
     }
 
     resultAtom.onMount = (set) => {
-      const unsubscribe = observer.subscribe(notifyManager.batchCalls(set))
+      const unsubscribe = observer.subscribe(set)
       return () => {
         if (observer.getCurrentResult().isError) {
           observer.getCurrentQuery().reset()

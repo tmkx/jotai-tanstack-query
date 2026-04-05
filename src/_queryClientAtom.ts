@@ -1,7 +1,7 @@
 import { QueryClient } from '@tanstack/query-core'
-import { atom } from 'jotai/vanilla'
+import { atomWithLazy } from 'jotai/utils'
 
-export const queryClientAtom = atom(new QueryClient())
+export const queryClientAtom = atomWithLazy(() => new QueryClient())
 
 if (process.env.NODE_ENV !== 'production') {
   queryClientAtom.debugPrivate = true
